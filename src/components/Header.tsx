@@ -35,6 +35,7 @@ export function Header() {
         <Link className="hover:text-ink-text" href="/stats">Activity</Link>
         <Link className="hover:text-ink-text" href="/agents">Developers</Link>
         <Link className="hover:text-ink-text" href="/community">Community</Link>
+        <Link className="font-semibold text-ink-accent hover:text-ink-text" href="/mint">ABYSS</Link>
       </nav>
     </header>
   );
