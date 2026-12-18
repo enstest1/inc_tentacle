@@ -1,5 +1,5 @@
 export class RequestTooLarge extends Error {}
-export async function boundedJson(request:Request,limit:number):Promise<unknown>{
+export async function boundedText(request:Request,limit:number):Promise<string>{
   const length=request.headers.get("content-length");
   if(length&&Number(length)>limit)throw new RequestTooLarge("Request too large");
   if(!request.body)throw Error("Missing body");
@@ -11,6 +11,8 @@ export async function boundedJson(request:Request,limit:number):Promise<unknown>
       total+=value.byteLength;if(total>limit){await reader.cancel();throw new RequestTooLarge("Request too large");}
       raw+=decoder.decode(value,{stream:true});
     }
-    return JSON.parse(raw+decoder.decode());
+    return raw+decoder.decode();
   }finally{reader.releaseLock();}
 }
+
+export async function boundedJson(request:Request,limit:number):Promise<unknown>{return JSON.parse(await boundedText(request,limit));}
