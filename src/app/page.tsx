@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { Header } from "@/components/Header";
 import { Banner } from "@/components/Banner";
@@ -36,17 +37,17 @@ export default function Page() {
 
   return (
     <div className="min-h-screen">
-      <div className="relative">
+      <div className="relative overflow-hidden border-b border-ink-border">
         <Banner />
         <div className="absolute inset-x-0 top-0">
           <Header />
         </div>
-        <div className="absolute inset-x-0 bottom-0 px-4 pb-8">
-          <p className="mx-auto text-center text-2xl font-medium tracking-tight text-ink-text">
+        <div className="absolute inset-x-0 bottom-0 px-4 pb-5 md:pb-8">
+          <p className="mx-auto text-center text-3xl font-semibold tracking-tight text-ink-text md:text-5xl">
             One send. Every wallet.
           </p>
           <p className="mx-auto mt-2 text-center text-sm text-ink-muted">
-            Non-custodial batch payments on Ink.
+            One transaction. Many recipients. Built on Ink.
           </p>
           {isAnvilEnabled() ? (
             <p className="mx-auto mt-3 text-center text-xs text-ink-warning">
@@ -55,24 +56,25 @@ export default function Page() {
           ) : null}
         </div>
       </div>
-      <main className="mx-auto max-w-2xl px-4 pb-10 md:px-0">
-        <a
-          href="/agents"
-          className="mt-8 block rounded-2xl border border-ink-border bg-ink-surface p-5 transition hover:border-ink-muted md:p-6"
-        >
-          <div className="flex items-start justify-between gap-5">
-            <div>
-              <p className="text-xs uppercase tracking-[0.18em] text-ink-muted">For agents</p>
-              <h2 className="mt-2 text-xl font-medium text-ink-text">MCP + API + x402 discovery</h2>
-              <p className="mt-2 text-sm leading-6 text-ink-muted">
-                Agents can prepare atomic Ink batch payments without handing Tentacle a private key.
-              </p>
-            </div>
-            <span className="mt-1 text-sm text-ink-muted">Open →</span>
+      <main className="mx-auto max-w-6xl px-4 pb-10 md:px-8">
+        <div className="my-8 grid gap-3 sm:grid-cols-3">
+          {[
+            ["Automate", "Plan recurring payroll, rewards and treasury payouts.", "/automate"],
+            ["Activity", "Inspect verified onchain batch events.", "/stats"],
+            ["Build", "Integrate with the API, SDK and MCP.", "/agents"],
+          ].map(([title, description, href]) => (
+            <Link key={href} href={href} className="rounded-2xl border border-ink-border bg-ink-surface p-5 transition hover:border-ink-accent">
+              <h2 className="font-semibold text-ink-text">{title} <span className="float-right text-ink-accent">↗</span></h2>
+              <p className="mt-2 text-sm leading-6 text-ink-muted">{description}</p>
+            </Link>
+          ))}
+        </div>
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="space-y-6 rounded-2xl border border-ink-border bg-ink-surface p-5 md:p-8">
+          <div className="border-b border-ink-border pb-5">
+            <h1 className="text-2xl font-semibold text-ink-text">Send a batch</h1>
+            <p className="mt-2 text-sm text-ink-muted">Review recipients, amounts and network cost before approving in your wallet.</p>
           </div>
-        </a>
-
-        <div className="mt-10 space-y-6 rounded-2xl border border-ink-border bg-ink-surface p-5 md:p-8">
           <NetworkGate>
             <AssetSelector />
             <ModeSelector />
@@ -129,19 +131,34 @@ export default function Page() {
           </NetworkGate>
         </div>
 
+        <aside className="space-y-4">
+          <div className="rounded-2xl border border-ink-border bg-ink-surface p-5">
+            <p className="text-xs uppercase tracking-wider text-ink-muted">Payment rails</p>
+            <p className="mt-3 text-2xl font-semibold text-ink-text">ETH / USDC</p>
+            <p className="mt-3 text-sm leading-6 text-ink-muted">No custody. No Tentacle fee. Network fees apply. Every batch is separately reviewed.</p>
+          </div>
+          <Link href="/community" className="block rounded-2xl border border-ink-border bg-ink-surface p-5 hover:border-ink-accent">
+            <h2 className="font-semibold text-ink-text">Community payouts ↗</h2>
+            <p className="mt-2 text-sm leading-6 text-ink-muted">Prepare contributor payments, holder rewards and Discord payouts.</p>
+          </Link>
+          <div className="rounded-2xl border border-ink-border p-5 text-xs leading-6 text-ink-muted">
+            Mainnet beta. Contracts are not independently audited. Start with a small test amount.
+          </div>
+        </aside>
+        </div>
         <p className="mx-auto mt-6 text-center text-xs text-ink-muted">
           Never custodial · Simulated before send
         </p>
         <footer className="mt-10 flex justify-center gap-4 text-xs text-ink-muted">
-          <a href="/agents" className="underline">
+          <Link href="/agents" className="underline">
             For Agents
-          </a>
-          <a href="/stats" className="underline">
+          </Link>
+          <Link href="/stats" className="underline">
             Stats
-          </a>
-          <a href="/terms" className="underline">
+          </Link>
+          <Link href="/terms" className="underline">
             Terms
-          </a>
+          </Link>
           <a
             href="https://github.com/enstest1/inc_tentacle"
             target="_blank"
@@ -156,3 +173,4 @@ export default function Page() {
     </div>
   );
 }
+

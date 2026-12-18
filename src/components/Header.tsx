@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { WalletButton } from "./WalletButton";
 import { useBatch } from "@/context/BatchContext";
@@ -16,9 +17,9 @@ export function Header() {
           ? "Anvil"
           : "Wrong network";
   return (
-    <header className="flex items-center justify-between bg-gradient-to-b from-ink-bg/80 to-transparent px-4 py-4 md:px-8">
+    <header className="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-b from-ink-bg/90 to-transparent px-4 py-4 md:px-8">
       <div className="flex items-baseline gap-3">
-        <span className="text-sm font-semibold tracking-[0.2em] text-ink-text">TENTACLE</span>
+        <Link href="/" className="text-sm font-semibold tracking-[0.2em] text-ink-text">TENTACLE</Link>
         <span className="hidden text-xs text-ink-muted sm:inline">Non-custodial batch payments</span>
       </div>
       <div className="flex items-center gap-3">
@@ -27,7 +28,14 @@ export function Header() {
         </span>
         <WalletButton />
       </div>
-      <span className="sr-only">Tentacle</span>
+      <nav aria-label="Main navigation" className="order-last flex w-full flex-wrap gap-x-5 gap-y-2 text-xs text-ink-muted md:order-none md:w-auto">
+        <Link className="hover:text-ink-text" href="/">Send</Link>
+        <Link className="hover:text-ink-text" href="/automate">Automate</Link>
+        <Link className="hover:text-ink-text" href="/stats">Activity</Link>
+        <Link className="hover:text-ink-text" href="/agents">Developers</Link>
+        <Link className="hover:text-ink-text" href="/community">Community</Link>
+      </nav>
     </header>
   );
 }
+

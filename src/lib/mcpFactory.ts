@@ -1,5 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
+import { planSchema, preparePaymentPlan } from "./paymentPlan";
 import { prepareBatch } from "./agent";
 import { getAgentStats } from "./agentStats";
 import { loadDeployments } from "./deployments";
@@ -45,6 +46,15 @@ export function createTentacleMcpServer() {
   );
 
   server.registerTool(
+    "tentacle_prepare_plan",
+    { description: "Prepare budget-limited unsigned payout plans with explicit due dates. Never signs or executes.", inputSchema: planSchema },
+    async (input) => {
+      try { return text(preparePaymentPlan(input)); }
+      catch(error) { return { isError: true, content: [{ type: "text" as const, text: error instanceof Error ? error.message : "Invalid payout plan" }] }; }
+    },
+  );
+
+  server.registerTool(
     "tentacle_contract_info",
     {
       description: "Return configured Tentacle deployment metadata for Ink or Ink Sepolia.",
@@ -56,7 +66,7 @@ export function createTentacleMcpServer() {
   server.registerTool(
     "tentacle_get_stats",
     {
-      description: "Read reviewer-verifiable BatchExecuted statistics from an Ink public RPC.",
+      description: "Read the latest 8,000 blocks of reviewer-verifiable BatchExecuted statistics, not lifetime usage.",
       inputSchema: z.object({ chainId: z.union([z.literal(57073), z.literal(763373)]).default(763373) }),
     },    async ({ chainId }) => {
       try {
@@ -93,3 +103,4 @@ export function createTentacleMcpServer() {
 
   return server;
 }
+

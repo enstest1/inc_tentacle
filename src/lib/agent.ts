@@ -2,10 +2,10 @@ import {
   encodeFunctionData,
   formatUnits,
   isAddress,
-  parseUnits,
   type Address,
   type Hex,
 } from "viem";
+import { parseAmount } from "./amounts";
 import { chainById, addressUrl } from "./chains";
 import { tentacleAbi } from "./contracts";
 import { findDeployment } from "./deployments";
@@ -51,7 +51,7 @@ export function prepareBatch(input: PrepareBatchInput) {
   }
   const decimals = input.asset === "ETH" ? 18 : deployment.tokenDecimals;
   const amounts = input.amounts.map((amount, index) => {
-    const parsed = parseUnits(amount, decimals);
+    const parsed = parseAmount(amount, decimals);
     if (parsed <= 0n) throw new Error(`amount[${index}] must be greater than zero`);
     return parsed;
   });
@@ -59,12 +59,14 @@ export function prepareBatch(input: PrepareBatchInput) {
   let args: readonly unknown[];
   let value = 0n;
 
+  const gas = input.nativePerRecipient && !/^0(?:\.0+)?$/.test(input.nativePerRecipient) ? parseAmount(input.nativePerRecipient, 18) : 0n;
+  if (input.asset === "ETH" && gas > 0n) throw new Error("Native top-ups only apply to token batches");
   if (input.asset === "ETH") {
     functionName = "batchNative";
     args = [recipients, amounts] as const;
     value = amounts.reduce((sum, amount) => sum + amount, 0n);
-  } else if (input.nativePerRecipient && parseUnits(input.nativePerRecipient, 18) > 0n) {
-    const nativePerRecipient = parseUnits(input.nativePerRecipient, 18);
+  } else if (gas > 0n) {
+    const nativePerRecipient = gas;
     functionName = "batchTokenWithGas";
     args = [recipients, amounts, nativePerRecipient] as const;
     value = nativePerRecipient * BigInt(recipients.length);
@@ -104,3 +106,4 @@ export function prepareBatch(input: PrepareBatchInput) {
     note: "This payload is unsigned. The caller's wallet must review and sign it.",
   };
 }
+

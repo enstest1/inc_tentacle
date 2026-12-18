@@ -8,6 +8,17 @@ export type TentaclePrepareInput = {
   nativePerRecipient?: string;
 };
 
+export type TentaclePlanInput = {
+  name: string;
+  purpose: "payroll" | "contributors" | "holder-rewards" | "treasury" | "agent-funding" | "other";
+  chainId: 57073 | 763373;
+  asset: TentacleAsset;
+  csv: string;
+  budget: string;
+  dueDate: string;
+  cadence: "once" | "weekly" | "biweekly" | "monthly";
+};
+
 export class TentacleClient {
   constructor(readonly baseUrl: string) {}
 
@@ -26,6 +37,17 @@ export class TentacleClient {
     return body;
   }
 
+  async preparePlan(input: TentaclePlanInput) {
+    const response = await fetch(`${this.baseUrl}/api/agent/plan`, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(input)});
+    const body=await response.json();
+    if(!response.ok) throw new Error(body?.error ?? "Unable to prepare plan");
+    return body;
+  }
+
+  async recentStats(chainId: 57073 | 763373 = 763373) {
+    return this.get("/api/stats?chainId="+chainId);
+  }
+
   async x402Discovery() {
     return this.get("/api/x402/discovery");
   }
@@ -39,3 +61,4 @@ export class TentacleClient {
     return body;
   }
 }
+
