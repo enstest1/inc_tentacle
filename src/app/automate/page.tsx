@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useEffect,useState } from "react";
+import { createSchedule, readQueue, QUEUE_KEY } from "@/lib/recurringQueue";
+import { useBatch } from "@/context/BatchContext";
 import { Header } from "@/components/Header";
 import { preparePaymentPlan, type PaymentPlan } from "@/lib/paymentPlan";
 type Result=ReturnType<typeof preparePaymentPlan>;
@@ -12,6 +14,8 @@ function download(name:string,content:string,type:string) {
   const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 export default function Automate(){
+  const {address}=useBatch();
+  const [sender,setSender]=useState("");
   const [plan,setPlan]=useState(initial);
   const [result,setResult]=useState<Result>();
   const [status,setStatus]=useState("");
@@ -40,10 +44,13 @@ export default function Automate(){
       <aside className="space-y-4">
       <div className="rounded-2xl border border-ink-border bg-ink-surface p-5"><h2 className="font-semibold">Approval queue</h2>
       {result?<><p className="mt-4 text-2xl font-semibold">{result.total} {result.asset}</p><p className="mt-2 text-sm text-ink-muted">{result.recipients} recipients · {result.batches.length} unsigned batches</p><p className="mt-3 text-xs text-ink-muted">Due {result.dueDate} UTC. {result.nextDue?"Next suggested date "+result.nextDue+" UTC.":"One-time plan."}</p>
+      <label className="mt-4 block text-xs text-ink-muted">Expected sender wallet<input className={input+" mt-2"} value={sender||address||""} onChange={e=>setSender(e.target.value)} placeholder="0x…"/></label>
+      <button type="button" className="mt-3 w-full rounded-lg bg-ink-accent px-3 py-3 text-sm font-semibold text-ink-bg" onClick={()=>{try{const schedule=createSchedule(plan,sender||address||"",crypto.randomUUID());const existing=readQueue(localStorage.getItem(QUEUE_KEY));if(existing.length>=100)throw Error("Queue is full");if(existing.some(s=>!s.finished&&s.sender.toLowerCase()===schedule.sender.toLowerCase()&&JSON.stringify(s.plan)===JSON.stringify(schedule.plan)))throw Error("This exact active schedule already exists.");localStorage.setItem(QUEUE_KEY,JSON.stringify([...existing,schedule]));setStatus("Saved to your payout queue.");}catch(e){setStatus(e instanceof Error?e.message:"Unable to save schedule");}}}>Add to payout queue</button>
+      <Link className="mt-3 block text-center text-sm text-ink-accent underline" href="/queue">Open payout queue</Link>
       <button className="mt-5 w-full rounded-lg border border-ink-accent px-3 py-3 text-sm" type="button" onClick={()=>download("tentacle-payment-plan.json",JSON.stringify(result,null,2),"application/json")}>Export unsigned plan</button>
       {result.batches.map(b=><button key={b.index} type="button" className="mt-2 w-full rounded-lg border border-ink-border px-3 py-2 text-sm" onClick={()=>download("tentacle-batch-"+b.index+".csv",b.csv,"text/csv")}>Batch {b.index} · Download CSV</button>)}
       <Link className="mt-4 block text-center text-sm text-ink-accent underline" href="/">Open sender to import CSV</Link></>:<p className="mt-3 text-sm text-ink-muted">Validate a plan to see its budget, due date and downloadable batches.</p>}
-      </div><p className="rounded-xl border border-ink-border p-4 text-xs leading-6 text-ink-muted">Recurrence is planning only. No unattended wallet signing, artificial transaction volume, or automatic payment dispatch. Fees are extra. Review each batch separately.</p>
+      </div><p className="rounded-xl border border-ink-border p-4 text-xs leading-6 text-ink-muted">Recurring dates advance only after verified receipts. No unattended signing, artificial transaction volume or automatic payment dispatch. Fees are extra. Review each batch separately.</p>
       </aside></div>
   </section></main>;
 }

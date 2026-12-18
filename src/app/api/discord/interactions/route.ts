@@ -18,6 +18,6 @@ export async function POST(request: Request){
     if((perms&40n)===0n) return ephemeral("Only server administrators or managers may prepare payouts.");
     const origin=process.env.TENTACLE_PUBLIC_URL;
     if(!origin || !/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(origin)) return ephemeral("Tentacle's public URL is not configured.");
-    return ephemeral("Prepare a legitimate community payout: "+origin+"/automate\nSet a budget, import the recipient CSV and review unsigned batches. This command never moves funds or collects private keys.");
+    return ephemeral("Prepare a legitimate community payout: "+origin+"/automate\nReview scheduled payouts: "+origin+"/queue\nSet a budget, import the recipient CSV and review unsigned batches. This command never moves funds or collects private keys.");
   } catch {return NextResponse.json({error:"Invalid interaction"},{status:400});}
 }

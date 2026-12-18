@@ -85,9 +85,9 @@ export default function AgentsPage() {
 
       <section className="mt-6 rounded-2xl border border-ink-border bg-ink-surface p-6">
         <h2 className="text-xl font-semibold">Payment planning and stablecoin gas</h2>
-        <p className="mt-3 text-sm leading-6 text-ink-muted">Use POST /api/agent/plan or TentacleClient.preparePlan() for budgeted, unsigned plans. Use GET /api/stats for recent mainnet or testnet events. Discord managers can open a private payout workflow once configured.</p>
-        <p className="mt-3 text-sm leading-6 text-ink-muted">Ink stablecoin gas is not yet enabled in Tentacle. A compatible smart account, explicit reimbursement ceiling, and finite approvals must be tested first. Fees still apply.</p>
-        <div className="mt-4 flex flex-wrap gap-4 text-sm"><Link className="underline" href="/automate">Open planner</Link><a className="underline" href="https://docs.inkonchain.com/build/paymaster-integration/prepaid" target="_blank" rel="noreferrer">Official paymaster documentation</a></div>
+        <p className="mt-3 text-sm leading-6 text-ink-muted">Use POST /api/agent/plan or TentacleClient.preparePlan() for budgeted, unsigned plans. Use GET /api/stats for recent mainnet or testnet events. Discord managers can open a private payout workflow once configured. The receipt-verified payout queue advances recurring dates only after matching transactions.</p>
+        <p className="mt-3 text-sm leading-6 text-ink-muted">The optional Ink prepaid USDC developer adapter supports a compatible smart account, explicit reimbursement ceiling, and finite approvals. Production settlement is not yet commissioned; the standard wallet sender still uses ETH.</p>
+        <div className="mt-4 flex flex-wrap gap-4 text-sm"><Link className="underline" href="/automate">Open planner</Link><Link className="underline" href="/gas">Stablecoin gas adapter</Link><a className="underline" href="https://docs.inkonchain.com/build/paymaster-integration/prepaid" target="_blank" rel="noreferrer">Official paymaster documentation</a></div>
       </section>
       <section className="mt-6 rounded-2xl border border-ink-border bg-ink-surface p-6">
         <h2 className="text-xl font-semibold">Agent tools</h2>
