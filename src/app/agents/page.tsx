@@ -84,19 +84,28 @@ export default function AgentsPage() {
       </section>
 
       <section className="mt-6 rounded-2xl border border-ink-border bg-ink-surface p-6">
+        <h2 className="text-xl font-semibold">Payment planning and stablecoin gas</h2>
+        <p className="mt-3 text-sm leading-6 text-ink-muted">Use POST /api/agent/plan or TentacleClient.preparePlan() for budgeted, unsigned plans. Use GET /api/stats for recent mainnet or testnet events. Discord managers can open a private payout workflow once configured.</p>
+        <p className="mt-3 text-sm leading-6 text-ink-muted">Ink stablecoin gas is not yet enabled in Tentacle. A compatible smart account, explicit reimbursement ceiling, and finite approvals must be tested first. Fees still apply.</p>
+        <div className="mt-4 flex flex-wrap gap-4 text-sm"><Link className="underline" href="/automate">Open planner</Link><a className="underline" href="https://docs.inkonchain.com/build/paymaster-integration/prepaid" target="_blank" rel="noreferrer">Official paymaster documentation</a></div>
+      </section>
+      <section className="mt-6 rounded-2xl border border-ink-border bg-ink-surface p-6">
         <h2 className="text-xl font-semibold">Agent tools</h2>
         <ul className="mt-4 space-y-3 text-sm text-ink-muted">
           <li><code className="text-ink-text">tentacle_prepare_batch</code> - build unsigned batch calldata.</li>
+          <li><code className="text-ink-text">tentacle_prepare_plan</code> - budget-limited unsigned recurring payout drafts.</li>
+          <li><code className="text-ink-text">tentacle_get_stats</code> - recent verified onchain activity.</li>
           <li><code className="text-ink-text">tentacle_contract_info</code> - inspect configured deployments.</li>
           <li><code className="text-ink-text">tentacle_x402_info</code> - inspect x402 interoperability status.</li>
         </ul>
         <div className="mt-6 flex flex-wrap gap-4 text-sm">
-          <a className="underline" href="/api/agent/manifest">Agent manifest</a>
-          <a className="underline" href="/api/x402/discovery">x402 discovery</a>
-          <a className="underline" href="/stats?network=sepolia">Sepolia evidence</a>
+          <Link className="underline" href="/api/agent/manifest">Agent manifest</Link>
+          <Link className="underline" href="/api/x402/discovery">x402 discovery</Link>
+          <Link className="underline" href="/stats?network=sepolia">Sepolia evidence</Link>
           <a className="underline" href="https://github.com/enstest1/inc_tentacle" target="_blank" rel="noreferrer">Source</a>
         </div>
       </section>
     </main>
   );
 }
+
