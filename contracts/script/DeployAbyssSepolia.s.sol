@@ -13,6 +13,9 @@ contract DeployAbyssSepolia is Script {
         uint256 price = vm.envUint("ABYSS_PRICE_WEI");
         uint256 limit = vm.envUint("ABYSS_WALLET_LIMIT");
         bytes32 seed = vm.envBytes32("ABYSS_SEED");
+        require(supply == 1024 && price == 0, "Expected 1024 free signals");
+        require(owner == treasury, "Expected same owner and treasury");
+        require(limit == 3, "Expected three per wallet");
         vm.startBroadcast();
         nft = new TentacleAbyss(owner, treasury, supply, price, limit, seed);
         vm.stopBroadcast();

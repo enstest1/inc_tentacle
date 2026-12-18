@@ -6,7 +6,7 @@ import { useAccount,useSwitchChain,useWalletClient } from "wagmi";
 import { formatEther,type Hash } from "viem";
 import { Header } from "@/components/Header";
 import { abyssArt,PREVIEW_SEED } from "@/lib/abyssArt";
-import { abyssAbi,ABYSS_CHAIN_ID,configuredMint,readAbyss } from "@/lib/abyssMint";
+import { abyssAbi,ABYSS_CHAIN_ID,ABYSS_PLANNED_SUPPLY,configuredMint,readAbyss } from "@/lib/abyssMint";
 import { makePublicClient } from "@/lib/client";
 import { inkSepolia } from "@/lib/chains";
 type MintState=Awaited<ReturnType<typeof readAbyss>>;
@@ -41,12 +41,12 @@ export default function MintPage(){
   }
   return <main className="min-h-screen pb-16"><Header/><section className="mx-auto max-w-6xl px-4 py-12 md:px-8">
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,.9fr)] lg:items-center">
-    <div><Art seed={mint?.seed??PREVIEW_SEED} id={preview}/><div className="mt-3 flex items-center justify-between gap-3"><button disabled={preview===1n} className="rounded-lg border border-ink-border px-4 py-2 text-sm disabled:opacity-40" onClick={()=>setPreview(p=>p-1n)}>Previous</button><p className="text-xs text-ink-muted">Signal #{preview.toString()} · {art.spectrum} · {art.tendrils} tendrils</p><button disabled={preview===10000n} className="rounded-lg border border-ink-border px-4 py-2 text-sm disabled:opacity-40" onClick={()=>setPreview(p=>p+1n)}>Next</button></div></div>
+    <div><Art seed={mint?.seed??PREVIEW_SEED} id={preview}/><div className="mt-3 flex items-center justify-between gap-3"><button disabled={preview===1n} className="rounded-lg border border-ink-border px-4 py-2 text-sm disabled:opacity-40" onClick={()=>setPreview(p=>p-1n)}>Previous</button><p className="text-xs text-ink-muted">Signal #{preview.toString()} · {art.spectrum} · {art.tendrils} tendrils</p><button disabled={preview===ABYSS_PLANNED_SUPPLY} className="rounded-lg border border-ink-border px-4 py-2 text-sm disabled:opacity-40" onClick={()=>setPreview(p=>p+1n)}>Next</button></div></div>
     <div><p className="text-xs uppercase tracking-[0.24em] text-ink-muted">Generative art on Ink</p><h1 className="mt-4 text-5xl font-semibold tracking-tight md:text-7xl">ABYSS<span className="text-ink-accent">.</span></h1>
     <p className="mt-4 text-sm leading-7 text-ink-muted">Mathematical currents, luminous tentacles and deterministic signals. Every image is generated from code; the same seed and token ID reproduce the same artwork.</p>
     <div className="mt-8 rounded-2xl border border-ink-border bg-ink-surface p-6">
       <h2 className="text-xl font-semibold">{mint?.open?"Ink Sepolia test mint":"Collection preview"}</h2>
-      {!configured&&<p className="mt-3 text-sm leading-6 text-ink-muted">Original art prototype. No deployed mint is configured; supply, price and launch are not announced. Preview signals are not reserved or owned.</p>}
+      {!configured&&<p className="mt-3 text-sm leading-6 text-ink-muted">1,024 unique generative signals are planned for a free Ink Sepolia test mint (network gas applies). No deployed mint is configured or open yet. Preview signals are not reserved or owned.</p>}
       {configured&&!mint&&!error&&<p className="mt-3 text-sm text-ink-muted">Verifying configured testnet contract…</p>}
       {mint&&<><p className="mt-3 text-sm text-ink-muted">{mint.totalSupply.toString()} / {mint.maxSupply.toString()} minted · {formatEther(mint.price)} test ETH each</p><p className="mt-2 text-xs text-ink-muted">Wallet limit: {mint.limit.toString()} · Verified Ink Sepolia contract</p><a target="_blank" rel="noreferrer" className="mt-2 block break-all text-xs text-ink-accent underline" href={"https://explorer-sepolia.inkonchain.com/address/"+mint.address}>View contract</a><label className="mt-4 block text-sm">Quantity<select disabled={busy||!!hash} value={quantity} onChange={e=>setQuantity(Number(e.target.value))} className="mt-2 w-full rounded-lg border border-ink-border bg-ink-bg p-3">{[1,2,3,4,5].map(n=><option key={n}>{n}</option>)}</select></label><p className="mt-3 text-sm">Total: {formatEther(mint.price*BigInt(quantity))} test ETH + gas</p></>}
       {mint?.open&&isConnected&&chainId!==ABYSS_CHAIN_ID&&<button className="mt-4 w-full rounded-lg border border-ink-accent p-3 text-sm" onClick={()=>void switchChainAsync({chainId:ABYSS_CHAIN_ID}).catch(()=>setError("Network switch unavailable."))}>Switch to Ink Sepolia</button>}

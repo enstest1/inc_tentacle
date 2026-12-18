@@ -40,6 +40,8 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // All artwork is rendered locally. Disable the optimizer and disallow SVG input.
+  images: { unoptimized: true, dangerouslyAllowSVG: false },
   outputFileTracingRoot: __dirname,
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
@@ -47,3 +49,4 @@ const nextConfig = {
 };
 
 module.exports = nextConfig;
+

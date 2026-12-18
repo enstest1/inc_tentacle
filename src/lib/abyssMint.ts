@@ -11,6 +11,7 @@ export const abyssAbi=[
  {type:"function",name:"mintedBy",stateMutability:"view",inputs:[{name:"minter",type:"address"}],outputs:[{type:"uint256"}]},
 ] as const;
 export const ABYSS_CHAIN_ID=763373;
+export const ABYSS_PLANNED_SUPPLY=1024n;
 export const mintAddress=process.env.NEXT_PUBLIC_ABYSS_SEPOLIA_ADDRESS;
 export const mintCodeHash=process.env.NEXT_PUBLIC_ABYSS_SEPOLIA_CODE_HASH;
 export function configuredMint():Address|undefined{
@@ -31,6 +32,6 @@ export async function readAbyss(account?:Address){
     client.readContract({address,abi:abyssAbi,functionName:"collectionSeed"}),
     account?client.readContract({address,abi:abyssAbi,functionName:"mintedBy",args:[account]}):Promise.resolve(0n),
   ]);
-  if(maxSupply<1n||maxSupply>10000n||totalSupply>maxSupply||limit===0n)throw Error("Invalid mint configuration.");
+  if(maxSupply!==ABYSS_PLANNED_SUPPLY||price!==0n||totalSupply>maxSupply||limit===0n||limit>maxSupply||minted>limit)throw Error("Invalid mint configuration.");
   return {address,maxSupply,totalSupply,price,limit,open,seed:seed as Hex,minted};
 }
