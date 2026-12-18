@@ -79,11 +79,14 @@ contract TentacleAbyss is ERC721, Ownable, ReentrancyGuard {
             Base64.encode(
                 bytes(
                     string.concat(
-                        '{"name":"Tentacle Abyss #', id.toString(),
+                        '{"name":"Tentacle Abyss #',
+                        id.toString(),
                         '","description":"Original deterministic Ink-inspired onchain generative artwork.",',
                         '"image":"data:image/svg+xml;base64,',
                         Base64.encode(bytes(AbyssArt.render(collectionSeed, id))),
-                        '","attributes":', AbyssArt.attributes(collectionSeed, id), "}"
+                        '","attributes":',
+                        AbyssArt.attributes(collectionSeed, id),
+                        "}"
                     )
                 )
             )

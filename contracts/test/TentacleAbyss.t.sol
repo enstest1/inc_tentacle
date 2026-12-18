@@ -65,7 +65,9 @@ contract TentacleAbyssTest is Test {
         string memory uri = nft.tokenURI(1);
         assertGt(bytes(uri).length, 500);
         assertEq(uri, nft.tokenURI(1));
-        assertTrue(keccak256(bytes(AbyssArt.render(SEED, 1))) != keccak256(bytes(AbyssArt.render(SEED, 2))));
+        assertTrue(
+            keccak256(bytes(AbyssArt.render(SEED, 1))) != keccak256(bytes(AbyssArt.render(SEED, 2)))
+        );
         vm.expectRevert();
         nft.tokenURI(2);
     }
