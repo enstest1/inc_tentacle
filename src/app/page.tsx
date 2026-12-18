@@ -42,9 +42,9 @@ export default function Page() {
         <div className="absolute inset-x-0 top-0">
           <Header />
         </div>
-        <div className="absolute inset-x-0 bottom-0 px-4 pb-8">
+        <div className="absolute inset-x-0 bottom-0 px-4 pb-5 md:pb-8">
           <p className="mx-auto text-center text-3xl font-semibold tracking-tight text-ink-text md:text-5xl">
-            Make every wallet move.
+            One send. Every wallet.
           </p>
           <p className="mx-auto mt-2 text-center text-sm text-ink-muted">
             One transaction. Many recipients. Built on Ink.

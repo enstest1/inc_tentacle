@@ -31,7 +31,7 @@ async function readRecent(chainId: number) {
       });
       for (const log of logs) {
         const a = log.args;
-        if (!a.sender || !a.asset || a.totalAssetAmount === undefined || a.recipientCount === undefined || !log.transactionHash || log.blockNumber === null || log.logIndex === null) continue;
+        if (!a.sender || !a.asset || a.totalAssetAmount === undefined || a.recipientCount === undefined || !log.transactionHash || log.blockNumber == null || log.logIndex == null) continue;
         const key = log.transactionHash + ":" + log.logIndex;
         const event = { sender: a.sender, asset: a.asset, totalAssetAmount: a.totalAssetAmount, totalNativeTopUp: a.totalNativeTopUp ?? 0n, recipientCount: a.recipientCount, transactionHash: log.transactionHash, blockNumber: log.blockNumber, logIndex: log.logIndex };
         events.push(event);
