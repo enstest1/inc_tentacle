@@ -1,0 +1,6 @@
+# Exact historical false positives: public 20-byte ERC-20 token addresses (not credentials).
+f86ad0f3f906f9003d24fd4ed8474875b7e2437c:scripts/mainnet-qa-guarded.ps1:generic-api-key:10
+1822efa6b9b45357832d17ad9258f802c85cde6d:deployments/ink-sepolia.json:generic-api-key:16
+20f53fd4e2d1949025857d3ebfd6ad79599242d4:deployments/ink-mainnet.json:generic-api-key:7
+20f53fd4e2d1949025857d3ebfd6ad79599242d4:deployments/ink-mainnet.json:generic-api-key:30
+20f53fd4e2d1949025857d3ebfd6ad79599242d4:deployments/anvil.json:generic-api-key:7
