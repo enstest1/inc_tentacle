@@ -1,13 +1,60 @@
+"use client";
 import Link from "next/link";
+import Image from "next/image";
+import { useEffect,useState } from "react";
+import { useAccount,useSwitchChain,useWalletClient } from "wagmi";
+import { formatEther,type Hash } from "viem";
 import { Header } from "@/components/Header";
+import { abyssArt,PREVIEW_SEED } from "@/lib/abyssArt";
+import { abyssAbi,ABYSS_CHAIN_ID,ABYSS_PLANNED_SUPPLY,configuredMint,readAbyss } from "@/lib/abyssMint";
+import { makePublicClient } from "@/lib/client";
+import { inkSepolia } from "@/lib/chains";
+type MintState=Awaited<ReturnType<typeof readAbyss>>;
+function Art({seed,id}:{seed:typeof PREVIEW_SEED;id:bigint}){
+ const a=abyssArt(seed,id);
+ return <Image unoptimized src={"data:image/svg+xml,"+encodeURIComponent(a.svg)} width={400} height={400} alt={"Generated Abyss signal "+id+" in "+a.spectrum} className="aspect-square w-full rounded-2xl border border-ink-border object-contain"/>;
+}
 export default function MintPage(){
-  return <main className="min-h-screen pb-16"><Header/><section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 md:grid-cols-2 md:px-8 md:py-20">
-    <div className="relative aspect-square overflow-hidden rounded-3xl border border-ink-border bg-ink-surface" style={{background:"radial-gradient(ellipse at 64% 29%,#7c6cff66,transparent 42%),radial-gradient(ellipse at 24% 70%,#21a4b83b,transparent 40%),#0b0b0e"}}>
-      <div className="absolute inset-0 opacity-25" style={{backgroundImage:"linear-gradient(#7c6cff44 1px,transparent 1px),linear-gradient(90deg,#7c6cff44 1px,transparent 1px)",backgroundSize:"24px 24px"}}/>
-      <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center"><span className="text-6xl font-semibold tracking-tighter text-ink-accent">[ ]</span><p className="mt-5 text-xs uppercase tracking-widest text-ink-muted">Generative art workspace</p></div>
-    </div>
-    <div><p className="text-xs uppercase tracking-[0.2em] text-ink-muted">Tentacle / Ink</p><h1 className="mt-3 text-4xl font-semibold tracking-tight md:text-6xl">The collection</h1><p className="mt-5 text-sm leading-7 text-ink-muted">An original code-driven art collection is in development. Final artwork, edition size and mint parameters will be determined after the payment platform is validated.</p><div className="mt-8 rounded-2xl border border-ink-border bg-ink-surface p-6">
-      <h2 className="text-lg font-semibold">Mint not open</h2><p className="mt-3 text-sm leading-6 text-ink-muted">No NFT contract, supply, price or date has been announced. This preview cannot collect payment or request a signature.</p><button type="button" disabled className="mt-5 w-full cursor-not-allowed rounded-lg bg-ink-raised p-3 text-sm text-ink-muted">Mint unavailable</button>
-      </div><Link href="/" className="mt-6 inline-block text-sm text-ink-accent underline">Return to payments</Link></div>
+  const {address,chainId,isConnected}=useAccount(),{switchChainAsync}=useSwitchChain(),{data:wallet}=useWalletClient();
+  const [preview,setPreview]=useState(1n),[quantity,setQuantity]=useState(1),[mint,setMint]=useState<MintState>(),[error,setError]=useState(""),[busy,setBusy]=useState(false),[hash,setHash]=useState<Hash>(),[confirmed,setConfirmed]=useState(false);
+  const configured=!!configuredMint();
+  useEffect(()=>{let active=true;if(configured)void readAbyss(address).then(s=>{if(active){setMint(s);setError("");}}).catch(e=>{if(active){setMint(undefined);setError(e instanceof Error?e.message:"Unable to verify mint.");}});return()=>{active=false;};},[address,configured]);
+  const art=abyssArt(mint?.seed??PREVIEW_SEED,preview);
+  const available=mint?Number(mint.maxSupply-mint.totalSupply):0;
+  const remaining=mint?Number(mint.limit-mint.minted):0;
+  const canMint=!!(mint?.open&&isConnected&&chainId===ABYSS_CHAIN_ID&&wallet&&address&&quantity<=available&&quantity<=remaining&&!busy&&!hash);
+  async function runMint(){
+    if(!canMint||!address||!wallet||!mint)return;
+    setBusy(true);setError("");
+    try{
+      const fresh=await readAbyss(address);
+      if(!fresh.open||fresh.price!==mint.price||fresh.address!==mint.address||fresh.maxSupply-fresh.totalSupply<BigInt(quantity)||fresh.limit-fresh.minted<BigInt(quantity))throw Error("Mint configuration or availability changed. Refresh and review.");
+      if(wallet.chain?.id!==ABYSS_CHAIN_ID||wallet.account?.address.toLowerCase()!==address.toLowerCase())throw Error("Wallet/network mismatch");
+      const client=makePublicClient(ABYSS_CHAIN_ID);
+      const {request}=await client.simulateContract({address:fresh.address,abi:abyssAbi,functionName:"mint",args:[BigInt(quantity)],value:fresh.price*BigInt(quantity),account:address});
+      const tx=await wallet.writeContract({...request,chain:inkSepolia,account:address});
+      setHash(tx);
+      const receipt=await client.waitForTransactionReceipt({hash:tx,confirmations:2});
+      if(receipt.status!=="success")throw Error("Mint reverted. Check the transaction before retrying.");
+      setConfirmed(true);setMint(await readAbyss(address));
+    }catch(e){setError(e instanceof Error?e.message:"Mint unavailable. Check the wallet before retrying.");}finally{setBusy(false);}
+  }
+  return <main className="min-h-screen pb-16"><Header/><section className="mx-auto max-w-6xl px-4 py-12 md:px-8">
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,.9fr)] lg:items-center">
+    <div><Art seed={mint?.seed??PREVIEW_SEED} id={preview}/><div className="mt-3 flex items-center justify-between gap-3"><button disabled={preview===1n} className="rounded-lg border border-ink-border px-4 py-2 text-sm disabled:opacity-40" onClick={()=>setPreview(p=>p-1n)}>Previous</button><p className="text-xs text-ink-muted">Signal #{preview.toString()} · {art.spectrum} · {art.tendrils} tendrils</p><button disabled={preview===ABYSS_PLANNED_SUPPLY} className="rounded-lg border border-ink-border px-4 py-2 text-sm disabled:opacity-40" onClick={()=>setPreview(p=>p+1n)}>Next</button></div></div>
+    <div><p className="text-xs uppercase tracking-[0.24em] text-ink-muted">Generative art on Ink</p><h1 className="mt-4 text-5xl font-semibold tracking-tight md:text-7xl">ABYSS<span className="text-ink-accent">.</span></h1>
+    <p className="mt-4 text-sm leading-7 text-ink-muted">Mathematical currents, luminous tentacles and deterministic signals. Every image is generated from code; the same seed and token ID reproduce the same artwork.</p>
+    <div className="mt-8 rounded-2xl border border-ink-border bg-ink-surface p-6">
+      <h2 className="text-xl font-semibold">{mint?.open?"Ink Sepolia test mint":"Collection preview"}</h2>
+      {!configured&&<p className="mt-3 text-sm leading-6 text-ink-muted">1,024 unique generative signals are planned for a free Ink Sepolia test mint (network gas applies). No deployed mint is configured or open yet. Preview signals are not reserved or owned.</p>}
+      {configured&&!mint&&!error&&<p className="mt-3 text-sm text-ink-muted">Verifying configured testnet contract…</p>}
+      {mint&&<><p className="mt-3 text-sm text-ink-muted">{mint.totalSupply.toString()} / {mint.maxSupply.toString()} minted · {formatEther(mint.price)} test ETH each</p><p className="mt-2 text-xs text-ink-muted">Wallet limit: {mint.limit.toString()} · Verified Ink Sepolia contract</p><a target="_blank" rel="noreferrer" className="mt-2 block break-all text-xs text-ink-accent underline" href={"https://explorer-sepolia.inkonchain.com/address/"+mint.address}>View contract</a><label className="mt-4 block text-sm">Quantity<select disabled={busy||!!hash} value={quantity} onChange={e=>setQuantity(Number(e.target.value))} className="mt-2 w-full rounded-lg border border-ink-border bg-ink-bg p-3">{[1,2,3,4,5].map(n=><option key={n}>{n}</option>)}</select></label><p className="mt-3 text-sm">Total: {formatEther(mint.price*BigInt(quantity))} test ETH + gas</p></>}
+      {mint?.open&&isConnected&&chainId!==ABYSS_CHAIN_ID&&<button className="mt-4 w-full rounded-lg border border-ink-accent p-3 text-sm" onClick={()=>void switchChainAsync({chainId:ABYSS_CHAIN_ID}).catch(()=>setError("Network switch unavailable."))}>Switch to Ink Sepolia</button>}
+      <button onClick={()=>void runMint()} type="button" disabled={!canMint} className="mt-5 w-full rounded-lg bg-ink-accent p-3 text-sm font-semibold text-ink-bg disabled:cursor-not-allowed disabled:opacity-40">{busy?"Waiting for wallet / testnet confirmation…":confirmed?"Test mint confirmed":mint?.open?isConnected?"Review test mint":"Connect wallet above":"Mint unavailable"}</button>
+      {hash&&<a className="mt-3 block break-all text-xs text-ink-accent underline" href={"https://explorer-sepolia.inkonchain.com/tx/"+hash} target="_blank" rel="noreferrer">View testnet transaction</a>}
+      {error&&<p role="alert" className="mt-3 break-words text-xs text-ink-warning">{error}</p>}
+    </div><Link href="/" className="mt-5 inline-block text-sm text-ink-accent underline">Return to payments</Link></div>
+    </div><h2 className="mt-12 text-xl font-semibold">Signal studies</h2><div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">{[11n,27n,42n,68n].map(id=><button key={id.toString()} onClick={()=>setPreview(id)}><Art seed={mint?.seed??PREVIEW_SEED} id={id}/><span className="mt-2 block text-xs text-ink-muted">Signal {id.toString()}</span></button>)}</div>
+    <p className="mt-6 text-xs text-ink-muted">Concept art and testnet-only mint interface. No promise of NFT returns, rewards or a mainnet release.</p>
   </section></main>;
 }

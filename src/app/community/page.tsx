@@ -14,6 +14,6 @@ export default function CommunityPage(){
     <HolderSnapshot />
     <Link className="mt-6 inline-block rounded-lg bg-ink-accent px-5 py-3 text-sm font-semibold text-ink-bg" href="/automate">Prepare a payout</Link>
     <p className="mt-5 text-xs leading-6 text-ink-muted">Discord installation and holder reward eligibility are administrator-managed. Paying gas in stablecoins requires a compatible smart account and separate paymaster approval; it is not enabled in the sender.</p>
-    <Link href="/agents" className="mt-4 inline-block text-sm text-ink-accent underline">Developer documentation</Link>
+    <div className="mt-4 flex flex-wrap gap-5"><Link href="/agents" className="text-sm text-ink-accent underline">Developer documentation</Link><Link href="/queue" className="text-sm text-ink-accent underline">Payout queue</Link><Link href="/mint" className="text-sm text-ink-accent underline">ABYSS art preview</Link></div>
   </section></main>;
 }

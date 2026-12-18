@@ -31,6 +31,7 @@ export function Header() {
       <nav aria-label="Main navigation" className="order-last flex w-full flex-wrap gap-x-5 gap-y-2 text-xs text-ink-muted md:order-none md:w-auto">
         <Link className="hover:text-ink-text" href="/">Send</Link>
         <Link className="hover:text-ink-text" href="/automate">Automate</Link>
+        <Link className="hover:text-ink-text" href="/queue">Queue</Link>
         <Link className="hover:text-ink-text" href="/stats">Activity</Link>
         <Link className="hover:text-ink-text" href="/agents">Developers</Link>
         <Link className="hover:text-ink-text" href="/community">Community</Link>

@@ -21,6 +21,7 @@ import {
 import type { Address, Hash } from "viem";
 import { parseAmount, AmountError, sumAmounts, formatAmount } from "@/lib/amounts";
 import { parseAddress, classifyCode, type RecipientKind } from "@/lib/addresses";
+import { parseCsv } from "@/lib/csv";
 import { parsePaste } from "@/lib/recipients";
 import { fingerprint, isSimulationFresh, isSimulationValid, type SimulationState } from "@/lib/intent";
 import { simulateBatch } from "@/lib/simulation";
@@ -71,7 +72,7 @@ function useBatchState() {
 
   const [asset, setAsset] = useState<AssetId>("ETH");
   const [mode, setMode] = useState<DistributionMode>("equal");
-  const [equalAmountRaw, setEqualAmountRaw] = useState(isAnvilEnabled() ? "0.01" : "0.5");
+  const [equalAmountRaw, setEqualAmountRaw] = useState(isAnvilEnabled() ? "0.01" : "");
   const [gasTopUpEnabled, setGasTopUpEnabled] = useState(false);
   const [gasTopUpRaw, setGasTopUpRaw] = useState("0.0002");
   const [rows, setRows] = useState<RecipientRow[]>(() =>
@@ -358,6 +359,17 @@ function useBatchState() {
     [decimals],
   );
 
+  function loadPayoutBatch(input: {chainId:number; asset:AssetId; csv:string}) {
+    if(!isConnected || walletChainId!==input.chainId) throw Error("Connect the expected wallet on the payout network first.");
+    if (["APPROVING","APPROVAL_PENDING","AWAITING_SIGNATURE","TRANSACTION_PENDING"].includes(txState)) throw Error("A transaction is in progress.");
+    const d=assetDecimals(input.asset);
+    const parsed=parseCsv(input.csv,{mode:"custom",decimals:d,maxRecipients:50});
+    if(parsed.issues.length||!parsed.rows.length) throw Error("Invalid queued batch CSV.");
+    reset();
+    setAsset(input.asset);setMode("custom");setGasTopUpEnabled(false);
+    setRows(parsed.rows.map(r=>({id:newRow().id,raw:r.address,amountRaw:formatAmount(r.amount!,d)})));
+  }
+
   async function switchToInk() {
     const dest = isAnvilEnabled()
       ? anvil.id
@@ -517,6 +529,7 @@ function useBatchState() {
     updateRow,
     applyPaste,
     applyCsv,
+    loadPayoutBatch,
     parsedRecipients,
     parsedAmounts,
     validPairs,
@@ -573,3 +586,4 @@ export function useBatch() {
   if (!ctx) throw new Error("useBatch must be used within BatchProvider");
   return ctx;
 }
+

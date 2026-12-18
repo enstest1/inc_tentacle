@@ -1,0 +1,1 @@
+{"name":"tentacle-ink-gas-adapter","private":true,"type":"module","version":"1.0.0","engines":{"node":">=20"},"scripts":{"test":"node --test adapter.test.mjs"},"dependencies":{"@hellomoon/ink-paymaster":"0.3.0","viem":"2.57.1"}}

@@ -59,7 +59,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: {node-version: 20, cache: npm}
+        with: {node-version: 22, cache: npm}
+      - run: npm install -g npm@10.9.4
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
@@ -69,13 +70,25 @@ jobs:
         continue-on-error: true
         run: npm audit --audit-level=high
 
+  ink-gas-adapter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm install --ignore-scripts --no-audit --no-fund
+        working-directory: sdk/ink-gas
+      - run: npm test
+        working-directory: sdk/ink-gas
+
   e2e:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: foundry-rs/foundry-toolchain@v1
       - uses: actions/setup-node@v4
-        with: {node-version: 20, cache: npm}
+        with: {node-version: 22, cache: npm}
+      - run: npm install -g npm@10.9.4
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
@@ -85,6 +98,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0}
-      - uses: gitleaks/gitleaks-action@v2
+      # Use the official open-source scanner directly: the hosted Action can fail
+      # on unauthenticated GitHub user lookups/license gating before scanning.
+      - name: Scan complete git history for secrets
+        run: |
+          set +e
+          docker run --rm --network=none -v "$PWD:/repo:ro" -v "$RUNNER_TEMP:/reports" -w /repo \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
+            ghcr.io/gitleaks/gitleaks@sha256:cdbb7c955abce02001a9f6c9f602fb195b7fadc1e812065883f695d1eeaba854 git --redact=100 --log-opts="--all" --report-format=json --report-path=/reports/tentacle-gitleaks.json /repo
+          scan_status=$?
+          set -e
+          if [ -f "$RUNNER_TEMP/tentacle-gitleaks.json" ]; then
+            python3 -c 'import json,sys; data=json.load(open(sys.argv[1])); print(json.dumps([{k:f.get(k) for k in ("RuleID","File","StartLine","Commit","Fingerprint")} for f in data],indent=2))' "$RUNNER_TEMP/tentacle-gitleaks.json"
+          fi
+          exit "$scan_status"
 
 # CI must never contain an automatic mainnet deployment job.
+
